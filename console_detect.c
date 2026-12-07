@@ -46,6 +46,7 @@ typedef struct {
     const char *led_type;   /* mcu_led, gpio, ws2812, unsupported */
     const char *otg_type;   /* auto, manual */
     const char *volume_type; /* adc, gpio */
+    int hdmi_support;        /* 1 if a DRM HDMI connector exists */
     char os_version[128];   /* 系统版本 */
 } DeviceInfo;
 
@@ -59,103 +60,106 @@ typedef struct {
     const char *led_type;       /* mcu_led, gpio, ws2812, unsupported */
     const char *otg_type;       /* auto, manual */
     const char *volume_type;    /* adc, gpio */
+    int hdmi_support;           /* 1 if HDMI output is supported */
 } DeviceConfig;
 
 /* 预定义设备配置 (顺序与 dtb_selector.go 的 Consoles 一致) */
 static DeviceConfig device_configs[] = {
     /*==================  YMC  ===================================*/
-    {"a10mini",   "480p",   "none",   "happy5", 0,    "unsupported","auto",    "gpio"},
-    {"a10miniv4", "540p",   "none",   "happy5", 180,  "unsupported","auto",    "gpio"},
+    {"a10mini",   "480p",   "none",   "happy5", 0,    "unsupported","auto",    "gpio", 0},
+    {"a10miniv4", "540p",   "none",   "happy5", 180,  "unsupported","auto",    "gpio", 0},
     /*==================  UDT  ===================================*/
-    {"r36ultra",  "720p",   "dual",   "happy5", 0,    "r36ultra",   "auto",    "adc"},
-    {"r36ultrax", "768p",   "dual",   "happy5", 0,    "ws2812",     "auto",    "adc"},
+    {"r36ultra",  "720p",   "dual",   "happy5", 0,    "r36ultra",   "auto",    "adc", 0},
+    {"r36ultrax", "768p",   "dual",   "happy5", 0,    "ws2812",     "auto",    "adc", 0},
     /*==================  AISLPC  ===================================*/
-    {"k36s",      "480p",   "single", "happy5", 0,    "mcu_led",    "auto",    "adc"},
-    {"r36t",      "480p",   "single", "happy5", 0,    "mcu_led",    "auto",    "adc"},
-    {"r36tmax",   "720p",   "dual",   "happy5", 0,    "mcu_led",    "auto",    "adc"},
+    {"k36s",      "480p",   "single", "happy5", 0,    "mcu_led",    "auto",    "adc", 0},
+    {"r36t",      "480p",   "single", "happy5", 0,    "mcu_led",    "auto",    "adc", 0},
+    {"r36tmax",   "720p",   "dual",   "happy5", 0,    "mcu_led",    "auto",    "adc", 0},
     /*==================  GUSGU  ===================================*/
-    {"h7",        "768p",   "single", "happy5", 0,    "ws2812",     "auto",    "gpio"},
+    {"h7",        "768p",   "single", "happy5", 0,    "ws2812",     "auto",    "gpio", 0},
     /*==================  Lenovo  ===================================*/
-    {"go2",       "768p",   "single", "happy5", 0,    "ws2812",     "auto",    "gpio"},
+    {"go2",       "768p",   "single", "happy5", 0,    "ws2812",     "auto",    "gpio", 0},
     /*==================  MagicX  ===================================*/
-    {"xu10",      "480p",   "none",   "happy5", 0,    "unsupported","auto",    "gpio"},
+    {"xu10",      "480p",   "none",   "happy5", 0,    "unsupported","auto",    "gpio", 0},
     /*==================  Batlexp  ===================================*/
-    {"g350",      "480p",   "dual",   "happy5", 0,    "unsupported","auto",    "gpio"},
+    {"g350",      "480p",   "dual",   "happy5", 0,    "unsupported","auto",    "gpio", 0},
     /*==================  CoolBoy  ===================================*/
-    {"rs16",      "480p",   "dual",   "happy5", 0,    "ws2812",     "auto",    "adc"},
+    {"rs16",      "480p",   "dual",   "happy5", 0,    "ws2812",     "auto",    "adc", 0},
     /*==================  Kinhank  ===================================*/
-    {"k36",       "480p",   "dual",   "happy5", 0,    "unsupported","auto",    "adc"},
+    {"k36",       "480p",   "dual",   "happy5", 0,    "unsupported","auto",    "adc", 0},
     /*==================  Anbernic  ===================================*/
-    {"rg351mp",   "480p",   "dual",   "select", 0,    "unsupported","auto",    "gpio"},
-    {"rg351p",    "320p",   "single", "select", 270,  "unsupported","auto",    ""},
-    {"rg351v",    "480p",   "single", "happy5", 0,    "unsupported","auto",    "gpio"},
+    {"rg351mp",   "480p",   "dual",   "select", 0,    "unsupported","auto",    "gpio", 0},
+    {"rg351p",    "320p",   "single", "select", 270,  "unsupported","auto",    "", 0},
+    {"rg351v",    "480p",   "single", "happy5", 0,    "unsupported","auto",    "gpio", 0},
     /*==================  RetroBox  ===================================*/
-    {"rp1",       "480p",   "single", "happy5", 0,    "unsupported","auto",    "gpio"},
+    {"rp1",       "480p",   "single", "happy5", 0,    "unsupported","auto",    "gpio", 0},
     /*==================  Powkiddy  ===================================*/
-    {"rgb10",     "320p",   "single", "select", 270,  "unsupported","auto",    "gpio"},
-    {"rgbv10",    "320p",   "none",   "select", 270,  "unsupported","auto",    "gpio"},
-    {"rgb10x",    "480p",   "single", "happy5", 0,    "unsupported","auto",    "gpio"},
-    {"rgb10max1", "854p480","dual",   "happy5", 270,  "unsupported","auto",    "gpio"},
-    {"rgb10max2", "854p480","dual",   "happy5", 270,  "unsupported","auto",    "gpio"},
-    {"rgb20s",    "480p",   "dual",   "happy5", 0,    "unsupported","auto",    "gpio"},
+    {"rgb10",     "320p",   "single", "select", 270,  "unsupported","auto",    "gpio", 0},
+    {"rgbv10",    "320p",   "none",   "select", 270,  "unsupported","auto",    "gpio", 0},
+    {"rgb10x",    "480p",   "single", "happy5", 0,    "unsupported","auto",    "gpio", 0},
+    {"rgb10max1", "854p480","dual",   "happy5", 270,  "unsupported","auto",    "gpio", 0},
+    {"rgb10max2", "854p480","dual",   "happy5", 270,  "unsupported","auto",    "gpio", 0},
+    {"rgb20s",    "480p",   "dual",   "happy5", 0,    "unsupported","auto",    "gpio", 0},
     /*==================  Clone R36s  ===================================*/
-    {"clone-r36s","480p",   "dual",   "happy5", 0,    "unsupported","auto",     "adc"},
+    {"clone-r36s","480p",   "dual",   "happy5", 0,    "unsupported","auto",     "adc", 0},
     /*==================  GameConsole  ===================================*/
-    {"r46h",       "768p",   "dual",   "select", 0,    "unsupported","auto",    "gpio"},
-    {"r40xxpromax","768p",   "dual",   "happy5", 0,    "unsupported","auto",    "gpio"},
-    {"r40xx",      "768p",   "dual",   "happy5", 0,    "unsupported","auto",    "gpio"},
-    {"r36hpromax", "768p",   "dual",   "happy5", 0,    "unsupported","auto",    "gpio"},
-    {"r45h",       "768p",   "dual",   "happy5", 0,    "unsupported","auto",    "gpio"},
-    {"r36splus",   "720p",   "dual",   "happy5", 0,    "unsupported","auto",    "gpio"},
-    {"r33s",       "480p",   "none",   "select", 0,    "unsupported","auto",    "gpio"},
-    {"r36xx",      "480p",   "dual",   "select", 0,    "unsupported","auto",    "gpio"},
-    {"o30s",       "480p",   "dual",   "happy5", 0,    "unsupported","auto",    "gpio"},
-    {"r36h",       "480p",   "dual",   "select", 0,    "unsupported","auto",    "gpio"},
-    {"r50s",       "854p480","dual",   "happy5", 270,  "unsupported","auto",    "gpio"},
-    {"r50h",       "720p1280","dual",  "happy5", 270,  "unsupported","auto",    "gpio"},
+    {"r46h",       "768p",   "dual",   "select", 0,    "unsupported","auto",    "gpio", 0},
+    {"r40xxpromax","768p",   "dual",   "happy5", 0,    "unsupported","auto",    "gpio", 0},
+    {"r40xx",      "768p",   "dual",   "happy5", 0,    "unsupported","auto",    "gpio", 0},
+    {"r36hpromax", "768p",   "dual",   "happy5", 0,    "unsupported","auto",    "gpio", 0},
+    {"r45h",       "768p",   "dual",   "happy5", 0,    "unsupported","auto",    "gpio", 0},
+    {"r36splus",   "720p",   "dual",   "happy5", 0,    "unsupported","auto",    "gpio", 0},
+    {"r33s",       "480p",   "none",   "select", 0,    "unsupported","auto",    "gpio", 0},
+    {"r36xx",      "480p",   "dual",   "select", 0,    "unsupported","auto",    "gpio", 0},
+    {"o30s",       "480p",   "dual",   "happy5", 0,    "unsupported","auto",    "gpio", 0},
+    {"r36h",       "480p",   "dual",   "select", 0,    "unsupported","auto",    "gpio", 0},
+    {"r50s",       "854p480","dual",   "happy5", 270,  "unsupported","auto",    "gpio", 0},
+    {"r50h",       "720p1280","dual",  "happy5", 270,  "unsupported","auto",    "gpio", 0},
     /*==================  Soysauce R36s  ==============================*/
     /* (sauce panel1-5 均映射到 r36s，见 dtb_mapping) */
     /*==================  Diium(SZDiiER)  ==============================*/
-    {"dr28s",     "480p",   "none",   "happy5", 270,  "unsupported","auto",    "adc"},
-    {"d007",      "480p",   "dual",   "select", 0,    "dual-gpio",  "auto",    "adc"},
+    {"dr28s",     "480p",   "none",   "happy5", 270,  "unsupported","auto",    "adc", 0},
+    {"d007",      "480p",   "dual",   "select", 0,    "dual-gpio",  "auto",    "adc", 0},
     /*==================  XiFan HandHelds  ============================*/
-    {"mymini",    "480p",   "single", "select", 0,    "gpio",       "auto",    "gpio"},
-    {"mini40",    "720p",   "single", "select", 0,    "gpio",       "auto",    "gpio"},
-    {"r36max",    "720p",   "dual",   "happy5", 0,    "unsupported","auto",    "adc"},
-    {"r36pro",    "480p",   "dual",   "happy5", 0,    "unsupported","auto",    "adc"},
-    {"xf35h",     "480p",   "dual",   "select", 0,    "mcu_led",    "auto",    "adc"},
-    {"rf35h",     "480p",   "dual",   "select", 0,    "mcu_led",    "auto",    "adc"},
-    {"xf40h",     "720p",   "dual",   "select", 0,    "mcu_led",    "auto",    "adc"},
-    {"rf40h",     "720p",   "dual",   "select", 0,    "mcu_led",    "auto",    "adc"},
-    {"dc35v",     "480p",   "dual",   "happy5", 0,    "ws2812",     "auto",    "adc"},
-    {"dc40v",     "720p",   "dual",   "happy5", 0,    "ws2812",     "auto",    "adc"},
-    {"xf40v",     "720p",   "dual",   "happy5", 0,    "ws2812",     "auto",    "adc"},
-    {"xf28",      "480p",   "single", "select", 90,   "ws2812",     "auto",    "adc"},
-    {"r36max2",   "768p",   "dual",   "happy5", 0,    "ws2812",     "manual",  "adc"},
-    {"xf45v",     "768p",   "dual",   "happy5", 0,    "ws2812",     "manual",  "adc"},
-    {"dc45v",     "768p",   "dual",   "happy5", 0,    "ws2812",     "manual",  "adc"},
-    {"rf45v",     "768p",   "dual",   "happy5", 0,    "ws2812",     "manual",  "adc"},
-    {"rf45h",     "768p",   "dual",   "happy5", 0,    "ws2812",     "manual",  "adc"},
-    {"rf55h",     "720p1280","dual",  "happy5", 90,   "ws2812",     "manual",  "adc"},
+    {"mymini",    "480p",   "single", "select", 0,    "gpio",       "auto",    "gpio", 0},
+    {"mini40",    "720p",   "single", "select", 0,    "gpio",       "auto",    "gpio", 0},
+    {"r36max",    "720p",   "dual",   "happy5", 0,    "unsupported","auto",    "adc", 0},
+    {"r36pro",    "480p",   "dual",   "happy5", 0,    "unsupported","auto",    "adc", 0},
+    {"xf35h",     "480p",   "dual",   "select", 0,    "mcu_led",    "auto",    "adc", 0},
+    {"rf35h",     "480p",   "dual",   "select", 0,    "mcu_led",    "auto",    "adc", 0},
+    {"xf40h",     "720p",   "dual",   "select", 0,    "mcu_led",    "auto",    "adc", 0},
+    {"rf40h",     "720p",   "dual",   "select", 0,    "mcu_led",    "auto",    "adc", 0},
+    {"dc35v",     "480p",   "dual",   "happy5", 0,    "ws2812",     "auto",    "adc", 0},
+    {"dc40v",     "720p",   "dual",   "happy5", 0,    "ws2812",     "auto",    "adc", 0},
+    {"xf40v",     "720p",   "dual",   "happy5", 0,    "ws2812",     "auto",    "adc", 0},
+    {"xf28",      "480p",   "single", "select", 90,   "ws2812",     "auto",    "adc", 0},
+    {"r36max2",   "768p",   "dual",   "happy5", 0,    "ws2812",     "manual",  "adc", 0},
+    {"xf45v",     "768p",   "dual",   "happy5", 0,    "ws2812",     "manual",  "adc", 0},
+    {"dc45v",     "768p",   "dual",   "happy5", 0,    "ws2812",     "manual",  "adc", 0},
+    {"rf45v",     "768p",   "dual",   "happy5", 0,    "ws2812",     "manual",  "adc", 0},
+    {"rf45h",     "768p",   "dual",   "happy5", 0,    "ws2812",     "manual",  "adc", 0},
+    {"rf55h",     "720p1280","dual",  "happy5", 90,   "ws2812",     "manual",  "adc", 0},
     /*==================  Other  =====================================*/
-    {"hg36",      "480p",   "dual",   "happy5", 0,    "unsupported","auto",    "adc"},
-    {"rx6h",      "480p",   "dual",   "select", 0,    "unsupported","auto",    "adc"},
-    {"xgb36",     "480p",   "single", "happy5", 0,    "gpio",       "auto",    "gpio"},
-    {"t16max",    "720p",   "dual",   "happy5", 0,    "unsupported","auto",    "adc"},
-    {"u8",        "800p480","dual",   "happy5", 270,  "unsupported","auto",    "adc"},
-    {"rg36",      "480p",   "dual",   "happy5", 0,    "unsupported","auto",    "gpio"},
-    {"rg36pro",   "480p",   "dual",   "happy5", 0,    "single-gpio","auto",    "gpio"},
-    {"r40s",      "800p480","dual",   "happy5", 270,  "unsupported","auto",    "gpio"},
+    {"hg36",      "480p",   "dual",   "happy5", 0,    "unsupported","auto",    "adc", 0},
+    {"rx6h",      "480p",   "dual",   "select", 0,    "unsupported","auto",    "adc", 0},
+    {"xgb36",     "480p",   "single", "happy5", 0,    "gpio",       "auto",    "gpio", 0},
+    {"t16max",    "720p",   "dual",   "happy5", 0,    "unsupported","auto",    "adc", 0},
+    {"u8",        "800p480","dual",   "happy5", 270,  "unsupported","auto",    "adc", 0},
+    {"rg36",      "480p",   "dual",   "happy5", 0,    "unsupported","auto",    "gpio", 0},
+    {"rg36pro",   "480p",   "dual",   "happy5", 0,    "single-gpio","auto",    "gpio", 0},
+    {"r40s",      "800p480","dual",   "happy5", 270,  "unsupported","auto",    "gpio", 0},
+    /*==================  rk3326S  ===================================*/
+    {"pixel2s",   "480p",   "none",   "happy5", 270,  "unsupported","auto",    "gpio", 0},
     /*==================  rk3562  ===================================*/
-    {"ais",       "768p",   "dual",   "mode",   0,     "mcu_led",  "auto",    "adc"},
-    {"ngp45ht",   "768p",   "dual",   "mode",   0,     "ws2812",   "auto",    "adc"},
-    {"xf55h",     "720p1280","dual",  "mode",   90,    "mcu_led",  "auto",    "adc"},
-    {"rg43h",     "768p",   "dual",   "select", 0,     "mcu_led",  "auto",    "adc"},
-    {"rg43v",     "768p",   "dual",   "mode",   0,     "mcu_led",  "auto",    "adc"},
-    {"rg52mini",  "720p1280","dual",  "mode",   90,    "mcu_led",  "auto",    "adc"},
+    {"ais",       "768p",   "dual",   "mode",   0,     "mcu_led",  "auto",    "adc", 0},
+    {"ngp45ht",   "768p",   "dual",   "mode",   0,     "ws2812",   "auto",    "adc", 1},
+    {"xf55h",     "720p1280","dual",  "mode",   90,    "mcu_led",  "auto",    "adc", 1},
+    {"rg43h",     "768p",   "dual",   "select", 0,     "mcu_led",  "auto",    "adc", 1},
+    {"rg43v",     "768p",   "dual",   "mode",   0,     "mcu_led",  "auto",    "adc", 1},
+    {"rg52mini",  "720p1280","dual",  "mode",   90,    "mcu_led",  "auto",    "adc", 1},
     /*==================  fallback  ===================================*/
-    {"r36s",      "480p",   "dual",   "happy5", 0,    "unsupported","auto",    "gpio"},
-    {NULL, NULL, NULL, NULL, 0, NULL, NULL, NULL}
+    {"r36s",      "480p",   "dual",   "happy5", 0,    "unsupported","auto",    "gpio", 0},
+    {NULL, NULL, NULL, NULL, 0, NULL, NULL, NULL, 0}
 };
 
 /* DTB 到设备名称映射表 */
@@ -253,6 +257,8 @@ static DtbMap dtb_mapping[] = {
     {"rk3326-rg36-linux.dtb",             "rg36"},
     {"rk3326-rg36pro-linux.dtb",          "rg36pro"},
     {"rk3326-r40s-linux.dtb",             "r40s"},
+    /*==================  3326S =====================================*/
+    {"rk3326-pixel2s-linux.dtb",          "pixel2s"},
     /*==================  3562  =====================================*/
     {"rk3562-ais.dtb",                    "ais"},
     {"rk3562-ngp45ht.dtb",                "ngp45ht"},
@@ -563,6 +569,55 @@ static int read_os_version(char *os_version, size_t max_len) {
     return 0;
 }
 
+/* 当前启动配置是否选择了 HDMI 模式 */
+static int display_mode_is_hdmi(void) {
+    static const char *files[] = {
+        "/boot/extlinux/extlinux.conf",
+        "/boot/boot.ini",
+    };
+    char line[1024];
+
+    for (size_t i = 0; i < sizeof(files) / sizeof(files[0]); i++) {
+        FILE *fp = fopen(files[i], "r");
+        if (!fp)
+            continue;
+        while (fgets(line, sizeof(line), fp)) {
+            if (strstr(line, "rk628_hdmi=1")) {
+                fclose(fp);
+                return 1;
+            }
+        }
+        fclose(fp);
+    }
+    return 0;
+}
+
+/* 从启动配置读取 HDMI 输出分辨率 */
+static int hdmi_output_resolution(int *width, int *height) {
+    static const char *files[] = {
+        "/boot/extlinux/extlinux.conf",
+        "/boot/boot.ini",
+    };
+    const char *key = "video=HDMI-A-1:";
+    char line[1024];
+    size_t i;
+
+    for (i = 0; i < sizeof(files) / sizeof(files[0]); i++) {
+        FILE *fp = fopen(files[i], "r");
+        if (!fp)
+            continue;
+        while (fgets(line, sizeof(line), fp)) {
+            char *p = strstr(line, key);
+            if (p && sscanf(p + strlen(key), "%dx%d", width, height) == 2) {
+                fclose(fp);
+                return 1;
+            }
+        }
+        fclose(fp);
+    }
+    return 0;
+}
+
 /* 获取设备信息 */
 int get_device_info(DeviceInfo *info) {
     char device_name[64];
@@ -589,6 +644,19 @@ int get_device_info(DeviceInfo *info) {
     info->led_type = config->led_type;
     info->otg_type = config->otg_type;
     info->volume_type = config->volume_type;
+    info->hdmi_support = config->hdmi_support;
+    if (display_mode_is_hdmi()) {
+        int hdmi_w, hdmi_h;
+
+        info->rotation = 0;
+        if (hdmi_output_resolution(&hdmi_w, &hdmi_h)) {
+            info->screen_width = hdmi_w;
+            info->screen_height = hdmi_h;
+        } else {
+            info->screen_width = 1920;
+            info->screen_height = 1080;
+        }
+    }
     
     /* 读取系统版本 */
     read_os_version(info->os_version, sizeof(info->os_version));
@@ -607,6 +675,7 @@ void print_device_info(const DeviceInfo *info) {
     printf("LED类型:      %s\n", info->led_type);
     printf("OTG类型:      %s\n", info->otg_type);
     printf("音量键类型:   %s\n", info->volume_type);
+    printf("HDMI支持:     %s\n", info->hdmi_support ? "是" : "否");
     printf("系统版本:     %s\n", info->os_version);
     printf("==============================\n");
 }
@@ -644,6 +713,7 @@ void print_device_info_shell(const DeviceInfo *info) {
     }
     printf("OTG_TYPE=%s\n", info->otg_type);
     printf("VOLUME_TYPE=%s\n", info->volume_type);
+    printf("HDMI_SUPPORT=%d\n", info->hdmi_support);
     printf("OS_VERSION=%s\n", info->os_version);
 }
 
@@ -661,6 +731,7 @@ void print_usage(const char *program_name) {
     printf("  -l, --led         仅输出LED类型\n");
     printf("  -O, --otg         仅输出OTG类型\n");
     printf("  -v, --volume      仅输出音量键类型\n");
+    printf("  -H, --hdmi        仅输出 HDMI 支持 (1/0)\n");
     printf("  -b, --bootini     仅输出 boot.ini 检测的设备名称\n");
     printf("  -V, --version     仅输出系统版本\n");
 }
@@ -696,6 +767,8 @@ int main(int argc, char *argv[]) {
             single_output = 8;
         } else if (strcmp(argv[i], "-v") == 0 || strcmp(argv[i], "--volume") == 0) {
             single_output = 10;
+        } else if (strcmp(argv[i], "-H") == 0 || strcmp(argv[i], "--hdmi") == 0) {
+            single_output = 11;
         } else if (strcmp(argv[i], "-b") == 0 || strcmp(argv[i], "--bootini") == 0) {
             single_output = 7;
         } else if (strcmp(argv[i], "-V") == 0 || strcmp(argv[i], "--version") == 0) {
@@ -732,6 +805,7 @@ int main(int argc, char *argv[]) {
             case 6: printf("%s\n", info.led_type); break;
             case 8: printf("%s\n", info.otg_type); break;
             case 10: printf("%s\n", info.volume_type); break;
+            case 11: printf("%d\n", info.hdmi_support); break;
             case 9: printf("%s\n", info.os_version); break;
         }
     } else {
